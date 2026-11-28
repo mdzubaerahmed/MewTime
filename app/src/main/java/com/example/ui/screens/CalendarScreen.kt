@@ -53,6 +53,7 @@ import com.example.ui.components.MewSegmentedControl
 import com.example.ui.theme.DayChipColors
 import com.example.ui.theme.ExamBadgeAmber
 import com.example.ui.theme.LocalMewPalette
+import com.example.util.MewYearMonth
 import com.example.util.copyTextToClipboard
 import com.example.util.dayOfWeekOf
 import com.example.util.formatFullDate
@@ -62,14 +63,13 @@ import com.example.util.openExternalUrl
 import com.example.util.resolveAttachmentFile
 import com.example.util.sharePlainText
 import com.example.util.todayDateKey
-import java.time.YearMonth
 import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarScreen(
     data: MewTimeData,
-    calendarMonth: YearMonth,
+    calendarMonth: MewYearMonth,
     selectedDate: String,
     shareMode: Boolean,
     onBack: () -> Unit,
@@ -93,7 +93,7 @@ fun CalendarScreen(
         }
     }
 
-    val firstDayOfWeek = calendarMonth.atDay(1).dayOfWeek.value % 7 // Sunday = 0
+    val firstDayOfWeek = calendarMonth.firstDayOfWeekIndex() // Sunday = 0
     val daysInMonth = calendarMonth.lengthOfMonth()
 
     val dow = dayOfWeekOf(selectedDate)

@@ -63,9 +63,10 @@ import com.example.ui.theme.LocalMewPalette
 import com.example.util.DAYS_OF_WEEK
 import com.example.util.dayOfWeekOf
 import com.example.util.formatTime12h
+import com.example.util.parseDateTriple
 import com.example.util.saveAttachmentLocally
 import com.example.util.todayDateKey
-import java.time.LocalDate
+import com.example.util.todayYearMonthDay
 import java.util.Locale
 
 sealed interface ActiveSheet {
@@ -612,7 +613,7 @@ fun DatePickerField(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val initial = runCatching { LocalDate.parse(dateKey) }.getOrElse { LocalDate.now() }
+    val (initYear, initMonth, initDay) = parseDateTriple(dateKey) ?: todayYearMonthDay()
 
     Box(modifier = modifier.fillMaxWidth()) {
         MewTextField(
@@ -634,9 +635,9 @@ fun DatePickerField(
                             { _, y, m, d ->
                                 onPick(String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d))
                             },
-                            initial.year,
-                            initial.monthValue - 1,
-                            initial.dayOfMonth,
+                            initYear,
+                            initMonth - 1,
+                            initDay,
                         ).show()
                     }) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = "Pick date", tint = LocalMewPalette.current.accent2)
@@ -654,9 +655,9 @@ fun DatePickerField(
                         { _, y, m, d ->
                             onPick(String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d))
                         },
-                        initial.year,
-                        initial.monthValue - 1,
-                        initial.dayOfMonth,
+                        initYear,
+                        initMonth - 1,
+                        initDay,
                     ).show()
                 }
         )

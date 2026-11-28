@@ -51,12 +51,21 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: >
-          gradle :app:assembleDebug
-          --no-daemon
-          --stacktrace
-          -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8"
-          -Dorg.gradle.workers.max=2
+        run: |
+          set +e
+          gradle :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            --console=plain \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=2 2>&1 | tee /tmp/gradle.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "=== EXACT FAILURE SUMMARY ==="
+            grep -A 35 -E "FAILURE:|What went wrong:|Execution failed for task|^\* What went wrong:|e: " /tmp/gradle.log | tail -n 45 || tail -n 45 /tmp/gradle.log
+            exit "$EXIT_CODE"
+          fi
 
       - name: Upload MewTime APK
         uses: actions/upload-artifact@v4

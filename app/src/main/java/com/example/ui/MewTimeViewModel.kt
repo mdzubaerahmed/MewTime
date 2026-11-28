@@ -6,6 +6,7 @@ import com.example.data.MewTimeData
 import com.example.data.MewTimeRepository
 import com.example.data.UiState
 import com.example.ui.theme.MewMode
+import com.example.util.MewYearMonth
 import com.example.util.todayDateKey
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.YearMonth
 
 class MewTimeViewModel(
     private val repository: MewTimeRepository,
@@ -32,8 +32,8 @@ class MewTimeViewModel(
     private val _selectedDate = MutableStateFlow(todayDateKey())
     val selectedDate: StateFlow<String> = _selectedDate.asStateFlow()
 
-    private val _calendarMonth = MutableStateFlow(YearMonth.now())
-    val calendarMonth: StateFlow<YearMonth> = _calendarMonth.asStateFlow()
+    private val _calendarMonth = MutableStateFlow(MewYearMonth.now())
+    val calendarMonth: StateFlow<MewYearMonth> = _calendarMonth.asStateFlow()
 
     private val _shareMode = MutableStateFlow(false)
     val shareMode: StateFlow<Boolean> = _shareMode.asStateFlow()
@@ -101,7 +101,7 @@ class MewTimeViewModel(
     fun prepareShareToday() {
         val today = todayDateKey()
         _selectedDate.value = today
-        _calendarMonth.value = YearMonth.now()
+        _calendarMonth.value = MewYearMonth.now()
         _shareMode.value = true
         _toastMessages.tryEmit("Share view ready 🌐")
     }

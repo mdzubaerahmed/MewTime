@@ -11,8 +11,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.RoutineItem
-import java.time.LocalDate
-import java.time.LocalTime
 
 private const val REMINDER_CHANNEL_ID = "mewtime_class_reminders"
 
@@ -41,11 +39,9 @@ object ReminderScheduler {
         routines: List<RoutineItem>,
         remindMinutes: Long,
     ): String? {
-        val today = LocalDate.now()
-        val dow = today.dayOfWeek.toMewIndex().toLong()
-        val dateKey = today.toString()
-        val now = LocalTime.now()
-        val nowMin = now.hour * 60 + now.minute
+        val dateKey = todayDateKey()
+        val dow = dayOfWeekOf(dateKey).toLong()
+        val nowMin = currentTimeMinutes()
 
         for (r in routines) {
             if (r.dayOfWeek != dow) continue

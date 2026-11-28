@@ -43,9 +43,10 @@ import com.example.ui.theme.DayChipColors
 import com.example.ui.theme.LocalMewPalette
 import com.example.ui.theme.MewMode
 import com.example.util.DAYS_OF_WEEK
+import com.example.util.dayOfWeekOf
 import com.example.util.formatTime12h
-import com.example.util.toMewIndex
-import java.time.LocalDate
+import com.example.util.todayDateKey
+import com.example.util.tomorrowDateKey
 
 @Composable
 fun HomeScreen(
@@ -60,8 +61,8 @@ fun HomeScreen(
 ) {
     val palette = LocalMewPalette.current
     val currentMode = MewMode.fromKey(data.profile.mewMode)
-    val todayDow = LocalDate.now().dayOfWeek.toMewIndex().toLong()
-    val tomorrowDow = LocalDate.now().plusDays(1).dayOfWeek.toMewIndex().toLong()
+    val todayDow = dayOfWeekOf(todayDateKey()).toLong()
+    val tomorrowDow = dayOfWeekOf(tomorrowDateKey()).toLong()
 
     val modeOptions = listOf(
         MewMode.FOCUS.key to "● Focus",
