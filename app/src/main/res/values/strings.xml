@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">MewTime</string>
+    <string name="mew_mode_label">Mew Mode</string>
+    <string name="weekly_routine_title">Weekly Class Routine</string>
+    <string name="view_monthly_calendar">View Monthly Calendar</string>
+    <string name="empty_routine">No classes yet. Tap + to build your routine</string>
+    <string name="tile_calendar_title">Personal Calendar</string>
+    <string name="tile_calendar_desc">Daily summary &amp; photos</string>
+    <string name="tile_semester_title">Semester Plan</string>
+    <string name="tile_semester_desc">Courses &amp; exam dates</string>
+    <string name="tile_lessons_title">Daily Log</string>
+    <string name="tile_lessons_desc">Notes, files &amp; videos</string>
+    <string name="tile_share_title">Share Today</string>
+    <string name="tile_share_desc">Academic summary only</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_in_tagline">Your cozy academic routine, daily log, semester exams, and calendar synced in the cloud.</string>
+    <string name="cd_open_menu">Open navigation drawer</string>
+    <string name="cd_open_settings">Open reminder settings</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_add_item">Add item</string>
+    <string name="cd_delete_item">Delete item</string>
+    <string name="cd_cat_mascot">MewTime cat mascot</string>
+    <string name="cd_prev_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="reminder_channel_name">Class Reminders</string>
+    <string name="reminder_channel_desc">Alerts before scheduled classes start</string>
+</resources>

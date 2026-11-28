@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and MewTime app preferences stored at /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "name": { "type": "string", "description": "Display name of the student." },
+        "birth": { "type": "string", "description": "Optional birth date string YYYY-MM-DD or empty." },
+        "institute": { "type": "string", "description": "School, college, or university name." },
+        "session": { "type": "string", "description": "Academic session or year." },
+        "dept": { "type": "string", "description": "Department or study group." },
+        "remindMinutes": { "type": "integer", "description": "Minutes before class to trigger reminder (5, 10, 15, 30, 60)." },
+        "soundEnabled": { "type": "boolean", "description": "Whether cat meow audio feedback is enabled." },
+        "mewMode": { "type": "string", "enum": ["focus", "night", "sunrise"], "description": "Active MewTime visual theme mode." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "name", "birth", "institute", "session", "dept", "remindMinutes", "soundEnabled", "mewMode", "createdAt", "updatedAt"]
+    },
+    "RoutineItem": {
+      "title": "RoutineItem",
+      "description": "Weekly recurring class entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "subject": { "type": "string", "description": "Subject or course title." },
+        "dayOfWeek": { "type": "integer", "description": "Day of week 0 (Sunday) to 6 (Saturday)." },
+        "startTime": { "type": "string", "description": "24h start time HH:mm." },
+        "endTime": { "type": "string", "description": "24h end time HH:mm." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "subject", "dayOfWeek", "startTime", "endTime", "createdAt", "updatedAt"]
+    },
+    "LessonLog": {
+      "title": "LessonLog",
+      "description": "Daily lesson log entry with notes, video links, and local attachment references.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "date": { "type": "string", "description": "Lesson date YYYY-MM-DD." },
+        "subject": { "type": "string", "description": "Subject name." },
+        "topic": { "type": "string", "description": "Topic taught." },
+        "notes": { "type": "string", "description": "Lesson summary or notes." },
+        "links": { "type": "array", "description": "Bounded list of video explanation URLs." },
+        "attachmentNames": { "type": "array", "description": "Bounded list of attached file display names." },
+        "attachmentPaths": { "type": "array", "description": "Bounded list of local attachment relative paths or URIs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "date", "subject", "topic", "notes", "links", "attachmentNames", "attachmentPaths", "createdAt", "updatedAt"]
+    },
+    "Semester": {
+      "title": "Semester",
+      "description": "Academic semester container.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Semester name, e.g. Fall 2026." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Course inside a semester plan.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "semesterId": { "type": "string", "description": "Parent semester ID." },
+        "name": { "type": "string", "description": "Course name." },
+        "examDate": { "type": "string", "description": "Optional exam date YYYY-MM-DD or empty." },
+        "syllabus": { "type": "string", "description": "Syllabus or topic outline." },
+        "link": { "type": "string", "description": "Optional reference URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "semesterId", "name", "examDate", "syllabus", "link", "createdAt", "updatedAt"]
+    },
+    "PersonalEvent": {
+      "title": "PersonalEvent",
+      "description": "Private personal calendar event hidden in Share mode.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "date": { "type": "string", "description": "Event date YYYY-MM-DD." },
+        "title": { "type": "string", "description": "Event title." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "date", "title", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores the signed-in student's profile and MewTime settings."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "#/entities/RoutineItem" },
+      "description": "User-owned weekly recurring classes."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonLog" },
+      "description": "User-owned daily lesson logs."
+    },
+    "/users/{userId}/semesters/{semesterId}": {
+      "schema": { "$ref": "#/entities/Semester" },
+      "description": "User-owned academic semesters."
+    },
+    "/users/{userId}/semesters/{semesterId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Courses belonging to a specific semester."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/PersonalEvent" },
+      "description": "Private personal calendar events."
+    }
+  }
+}

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2236">
+<title>MewTime</title>
+<style>
+:root{--bg:#1e2236;--panel:#262c44;--card:#2e3551;--card2:#353d5e;--acc:#4f7ff0;--acc2:#7aa2ff;--txt:#fff;--mut:#9ba6cc;--glow:#4f7ff055}
+body[data-mode=night]{--bg:#0f1220;--panel:#171c30;--card:#1f2640;--card2:#262f4d;--acc:#8b6cff;--acc2:#b9a6ff;--glow:#8b6cff55}
+body[data-mode=sunrise]{--bg:#2a2236;--panel:#33294a;--card:#3f3358;--card2:#4a3d66;--acc:#ff9f5a;--acc2:#ffc78a;--glow:#ff9f5a55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,var(--card) 0,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .6s;padding:env(safe-area-inset-top) 0 90px}
+.app{max-width:560px;margin:0 auto;padding:0 16px;animation:fade .6s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:26px;font-weight:800;background:linear-gradient(90deg,#fff,var(--acc2),#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.cat{font-size:38px;display:inline-block;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px #0006);cursor:pointer}
+@keyframes float{50%{transform:translateY(-6px) rotate(-4deg)}}
+.cat.wiggle{animation:wig .6s}
+@keyframes wig{20%{transform:rotate(-14deg) scale(1.15)}40%{transform:rotate(12deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:#fff;font-size:20px;cursor:pointer;transition:transform .25s,background .2s;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:var(--card2);transform:rotate(25deg)}
+.card{background:var(--panel);border-radius:26px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px #0005;animation:fade .5s both}
+.card h2{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.link{color:var(--acc2);font-size:14px;text-decoration:none;font-weight:600;cursor:pointer;background:none;border:0;font-family:inherit;padding:0}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:5px;gap:4px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 8px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;transition:all .3s}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px var(--glow);transform:scale(1.04)}
+.mode{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border-radius:999px;padding:8px 8px 8px 18px;margin-bottom:16px;animation:fade .5s .05s both}
+.mode b{white-space:nowrap}
+.mode .seg{flex:1.2}
+.chip{display:inline-block;padding:6px 12px;border-radius:12px;font-weight:700;font-size:13px;color:#1b1f2e;box-shadow:0 3px 10px #0004;white-space:nowrap}
+.item{background:var(--card);border-radius:18px;padding:14px;margin:10px 0;display:flex;align-items:center;gap:14px;transition:transform .25s,box-shadow .25s;animation:fade .45s both}
+.item:hover{transform:translateX(4px);box-shadow:0 8px 20px #0005}
+.info{flex:1;min-width:0}
+.name{font-weight:700;font-size:16px}
+.muted{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);text-align:center;padding:14px}
+.x{background:none;border:0;color:#ff8a9a;font-size:18px;cursor:pointer;padding:4px;transition:transform .2s}
+.x:hover{transform:scale(1.3) rotate(90deg)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:var(--panel);border-radius:26px;padding:22px 16px;text-align:left;border:0;color:#fff;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:0 10px 26px #0005;animation:fade .5s both;font-family:inherit}
+.tile:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 16px 34px var(--glow)}
+.tile:active{transform:scale(.96)}
+.tile .ic{font-size:40px;display:block;margin-bottom:10px;animation:bob 2.4s ease-in-out infinite}
+.tile:nth-child(2) .ic{animation-delay:.4s}.tile:nth-child(3) .ic{animation-delay:.8s}.tile:nth-child(4) .ic{animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tile b{display:block;font-size:16px;margin-bottom:4px}
+.tile span.d{color:var(--mut);font-size:13px}
+.fab{position:fixed;right:22px;bottom:26px;width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:30px;box-shadow:0 10px 26px var(--glow);cursor:pointer;animation:pulse 2s infinite;transition:transform .25s;z-index:10}
+.fab:hover{transform:scale(1.08)}
+.fab:active{transform:scale(.85) rotate(90deg)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}70%{box-shadow:0 0 0 18px #0000}100%{box-shadow:0 0 0 0 #0000}}
+.sec{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc2);margin:18px 2px 4px;font-weight:700}
+.back{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.back h2{margin:0;font-size:22px}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:16px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 6px 18px var(--glow)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.94)}
+.btn.ghost{background:var(--card2);box-shadow:none}
+.btn.small{padding:8px 12px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;color:var(--mut);font-size:12px;font-weight:700}
+.day{aspect-ratio:1;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:2px solid transparent;transition:transform .2s,background .2s;position:relative;color:#fff;font-family:inherit;padding:0}
+.day:hover{transform:scale(1.08);background:var(--card2)}
+.day.sel{border-color:var(--acc);background:var(--card2);box-shadow:0 0 14px var(--glow)}
+.day.today{color:var(--acc2);font-weight:800}
+.day i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--acc2)}
+.photos{display:flex;gap:10px;overflow-x:auto;padding:8px 2px}
+.photos img{width:120px;height:120px;object-fit:cover;border-radius:18px;flex:0 0 auto;transition:transform .3s;box-shadow:0 6px 16px #0006}
+.photos img:hover{transform:scale(1.06) rotate(-2deg)}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:40;backdrop-filter:blur(3px)}
+.modal.open{display:flex;animation:fade .25s}
+.sheet{background:var(--panel);width:100%;max-width:560px;border-radius:30px 30px 0 0;padding:22px 20px 28px;animation:up .4s cubic-bezier(.2,.8,.2,1);max-height:90vh;overflow:auto;margin:0}
+.sheet h2{margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--card2);color:#fff;border-radius:14px;padding:12px;font:inherit;transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--glow)}
+select option{background:var(--card)}
+.drawer{position:fixed;inset:0;background:#0009;display:none;z-index:45}
+.drawer.open{display:block;animation:fade .2s}
+.panel{position:absolute;left:0;top:0;bottom:0;width:80%;max-width:320px;background:var(--panel);padding:28px 18px;animation:slide .4s cubic-bezier(.2,.8,.2,1);overflow:auto}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:none}}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;margin:0 auto 10px;box-shadow:0 8px 24px var(--glow);animation:float 3s infinite}
+.menu button,.menu label{display:block;width:100%;text-align:left;background:var(--card);border:0;color:#fff;padding:14px;border-radius:16px;margin:8px 0;font:inherit;cursor:pointer;transition:transform .2s,background .2s}
+.menu button:hover,.menu label:hover{transform:translateX(6px);background:var(--card2)}
+.paw{position:fixed;pointer-events:none;font-size:18px;animation:fly .9s forwards;z-index:60}
+@keyframes fly{to{transform:translate(14px,-64px) scale(.3) rotate(30deg);opacity:0}}
+.confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:70;animation:drop 1.8s linear forwards;pointer-events:none;border-radius:3px}
+@keyframes drop{to{transform:translateY(105vh) rotate(720deg)}}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--card);padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px #0008;z-index:80;font-weight:600;max-width:90%;animation:tin .4s,tout .4s 2.4s forwards}
+@keyframes tin{from{transform:translate(-50%,-30px);opacity:0}}
+@keyframes tout{to{opacity:0;transform:translate(-50%,-10px)}}
+.stagger>*:nth-child(2){animation-delay:.1s}.stagger>*:nth-child(3){animation-delay:.2s}.stagger>*:nth-child(4){animation-delay:.3s}
+@media print{.noprint,header,.fab,.mode,.back .iconbtn{display:none!important}body{background:#fff;color:#000;padding:0}.card,.item{background:#fff;color:#000;box-shadow:none}.muted,.sec{color:#555}}
+</style>
+</head>
+<body data-mode="focus">
+<div class="app">
+  <header>
+    <button class="iconbtn" onclick="openDrawer()" aria-label="Menu">☰</button>
+    <div class="brand"><span class="cat" id="cat" onclick="catPoke(this)">🐱</span><h1>MewTime</h1></div>
+    <button class="iconbtn" onclick="openSettings()" aria-label="Settings">⚙️</button>
+  </header>
+  <main id="view"></main>
+</div>
+<button class="fab noprint" id="fab" onclick="fabAction()" aria-label="Add">+</button>
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"></div>
+<div id="drawer" class="drawer" onclick="if(event.target===this)closeDrawer()"></div>
+
+<script>
+const KEY = 'mewtime-v2';
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const COLORS = ['#ff9a9a','#ffd08a','#8fe3b0','#8ab4ff','#c8a2ff','#ffb3e6','#9ff0f0'];
+const MODES = [['focus','●','Focus'],['night','🌙','Night'],['sunrise','🌅','Sunrise']];
+
+let S = load();
+let view = 'home';
+let calMonth = new Date();
+let selDate = '';
+let shareMode = false;
+let lastSummary = '';
+
+function load(){
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+  return {
+    routine: o.routine || [], lessons: o.lessons || [], semesters: o.semesters || [],
+    events: o.events || [], notified: o.notified || {},
+    profile: Object.assign({name:'Mew User',institute:'',session:'',dept:'',birth:''}, o.profile || {}),
+    settings: Object.assign({remind:15,sound:true,mode:'focus'}, o.settings || {})
+  };
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e) { toast('Storage is full. Remove some files or download a backup.'); }
+}
+const uid = () => Math.random().toString(36).slice(2,9);
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function today(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function dowOf(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).getDay(); }
+function fmtTime(t){ const [h,m] = t.split(':').map(Number); return `${((h+11)%12)+1}:${pad(m)} ${h<12?'AM':'PM'}`; }
+function fmtDate(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+const byStart = (a,b) => a.start.localeCompare(b.start);
+function readAsURL(f){ return new Promise((res,rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.append(t); setTimeout(() => t.remove(), 3000);
+}
+function confetti(){
+  const c = ['#ff9a9a','#ffd08a','#8fe3b0','#8ab4ff','#c8a2ff'];
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('span'); s.className = 'confetti';
+    s.style.left = Math.random()*100 + 'vw'; s.style.background = c[i%5];
+    s.style.animationDelay = Math.random()*.4 + 's';
+    document.body.append(s); setTimeout(() => s.remove(), 2400);
+  }
+}
+function meow(){
+  if (!S.settings.sound) return;
+  try {
+    const ctx = new AudioContext(), o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1100, t+.25); o.frequency.linearRampToValueAtTime(500, t+.6);
+    g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t+.7);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(t+.7);
+  } catch(e) {}
+}
+function catPoke(el){ el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); meow(); }
+
+// Paw trail on every button click
+document.addEventListener('click', e => {
+  if (!e.target.closest('button')) return;
+  const p = document.createElement('span'); p.className = 'paw'; p.textContent = '🐾';
+  p.style.left = (e.clientX-8)+'px'; p.style.top = (e.clientY-8)+'px';
+  document.body.append(p); setTimeout(() => p.remove(), 900);
+});
+
+// ---------- Router & render ----------
+function go(v){ view = v; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function render(){
+  document.body.dataset.mode = S.settings.mode;
+  const views = {home, lessons, semester, calendar};
+  $('#view').innerHTML = views[view]();
+  $('#fab').style.display = (view === 'home' || view === 'lessons' || view === 'calendar') ? 'block' : 'none';
+}
+function fabAction(){
+  if (view === 'lessons') addLessonForm();
+  else if (view === 'calendar') addEventForm();
+  else openRoutineForm();
+}
+function setMode(m){
+  S.settings.mode = m; save(); render();
+  toast(`${m[0].toUpperCase()+m.slice(1)} mode on`);
+}
+
+// ---------- Home ----------
+function home(){
+  const now = new Date(), tom = new Date(now.getTime() + 864e5);
+  const list = [...S.routine].sort((a,b) => a.day-b.day || byStart(a,b));
+  return `
+  <div class="mode"><b>Mew Mode</b>
+    <div class="seg">${MODES.map(([k,i,l]) => `<button class="${S.settings.mode===k?'on':''}" onclick="setMode('${k}')" title="${l}">${i}</button>`).join('')}</div>
+  </div>
+  <div class="card">
+    <h2>Weekly Class Routine <button class="link" onclick="go('calendar')">View Monthly Calendar →</button></h2>
+    ${list.map((r,i) => `
+      <div class="item" style="animation-delay:${i*70}ms">
+        <span class="chip" style="background:${COLORS[r.day]}">${DAYS[r.day].slice(0,3)}</span>
+        <div class="info"><div class="name">${esc(r.subject)}</div><div class="muted">${fmtTime(r.start)} – ${fmtTime(r.end)} · alert ${S.settings.remind} min before</div></div>
+        <button class="x" onclick="delRoutine('${r.id}')" aria-label="Delete">✕</button>
+      </div>`).join('') || '<div class="empty">No classes yet. Tap + to build your routine 🐾</div>'}
+  </div>
+  <div class="card stagger">
+    ${dayBlock('Today', now)}
+    ${dayBlock('Tomorrow', tom)}
+  </div>
+  <div class="tiles">
+    <button class="tile" onclick="go('calendar')"><span class="ic">📅</span><b>Personal Calendar</b><span class="d">Daily summary &amp; photos</span></button>
+    <button class="tile" onclick="go('semester')"><span class="ic">🎓</span><b>Semester Plan</b><span class="d">Courses &amp; exam dates</span></button>
+    <button class="tile" onclick="go('lessons')"><span class="ic">📚</span><b>Daily Log</b><span class="d">Notes, files &amp; videos</span></button>
+    <button class="tile" onclick="shareToday()"><span class="ic">✨</span><b>Share Today</b><span class="d">Academic summary only</span></button>
+  </div>`;
+}
+function dayBlock(label, date){
+  const dow = date.getDay();
+  const classes = S.routine.filter(r => r.day === dow).sort(byStart);
+  return `<div class="sec">${label} · ${DAYS[dow]}</div>` +
+    (classes.map(c => `
+      <div class="item">
+        <span class="chip" style="background:${COLORS[dow]}">${fmtTime(c.start)}</span>
+        <div class="info"><div class="name">${esc(c.subject)}</div><div class="muted">until ${fmtTime(c.end)}</div></div>
+      </div>`).join('') || `<div class="empty">No classes ${label.toLowerCase()} 🎉</div>`);
+}
+
+// ---------- Routine ----------
+function openRoutineForm(){
+  openForm('Add Class', [
+    {name:'subject', label:'Subject', required:1, ph:'e.g. Nuclear Physics II'},
+    {name:'day', label:'Day', type:'select', options:DAYS.map((d,i)=>[i,d]), value:new Date().getDay()},
+    {name:'start', label:'Start time', type:'time', required:1},
+    {name:'end', label:'End time', type:'time', required:1}
+  ], fd => {
+    S.routine.push({id:uid(), subject:fd.get('subject'), day:+fd.get('day'), start:fd.get('start'), end:fd.get('end')});
+    save(); confetti(); meow(); toast('Class added 🐾');
+  });
+}
+function delRoutine(id){ S.routine = S.routine.filter(r => r.id !== id); save(); render(); }
+
+// ---------- Daily log ----------
+function lessons(){
+  const list = [...S.lessons].sort((a,b) => b.date.localeCompare(a.date));
+  return `
+  <div class="back"><button class="iconbtn" onclick="go('home')" aria-label="Back">←</button><h2>Daily Log</h2></div>
+  ${list.map(l => `
+    <div class="card">
+      <h2>${esc(l.subject)} <button class="x" onclick="delLesson('${l.id}')" aria-label="Delete">✕</button></h2>
+      <div class="muted">${l.date} · ${esc(l.topic)}</div>
+      ${l.notes ? `<p>${esc(l.notes)}</p>` : ''}
+      ${l.links.map(u => `<a class="link" href="${esc(u)}" target="_blank" rel="noopener">▶ Video explanation</a><br>`).join('')}
+      ${l.files.length ? `<div class="photos">${l.files.map(f => f.data.startsWith('data:image')
+        ? `<img src="${f.data}" alt="${esc(f.name)}">`
+        : `<a class="link" href="${f.data}" download="${esc(f.name)}">📎 ${esc(f.name)}</a>`).join('')}</div>` : ''}
+    </div>`).join('') || '<div class="empty">Nothing logged yet. Tap + to add today\'s lesson.</div>'}`;
+}
+function addLessonForm(){
+  openForm('Log a Lesson', [
+    {name:'date', label:'Date', type:'date', required:1, value:today()},
+    {name:'subject', label:'Subject', required:1},
+    {name:'topic', label:'Topic taught', required:1},
+    {name:'notes', label:'Notes / summary', type:'textarea'},
+    {name:'links', label:'Video links (comma separated)', ph:'https://...'},
+    {name:'files', label:'Photos or PDFs (max 3 MB each)', type:'files'}
+  ], async fd => {
+    const files = [];
+    for (const f of fd.getAll('files')) {
+      if (!f || !f.size) continue;
+      if (f.size > 3e6) { toast(f.name + ' is over 3 MB'); continue; }
+      files.push({name:f.name, data: await readAsURL(f)});
+    }
+    S.lessons.push({
+      id:uid(), date:fd.get('date'), subject:fd.get('subject'), topic:fd.get('topic'), notes:fd.get('notes'),
+      links: fd.get('links').split(',').map(s => s.trim()).filter(Boolean), files
+    });
+    save(); confetti(); toast('Lesson saved 📚');
+  });
+}
+function delLesson(id){ S.lessons = S.lessons.filter(l => l.id !== id); save(); render(); }
+
+// ---------- Semester plan ----------
+function semester(){
+  return `
+  <div class="back"><button class="iconbtn" onclick="go('home')" aria-label="Back">←</button><h2>Semester Plan</h2></div>
+  <div class="row" style="margin-bottom:16px">
+    <button class="btn" onclick="addSemForm()">+ Semester</button>
+    <button class="btn ghost" onclick="window.print()">🖨️ Export PDF</button>
+  </div>
+  ${S.semesters.map(s => `
+    <div class="card">
+      <h2>${esc(s.name)}
+        <span class="row" style="gap:6px">
+          <button class="btn small ghost" onclick="addCourseForm('${s.id}')">+ Course</button>
+          <button class="x" onclick="delSem('${s.id}')" aria-label="Delete">✕</button>
+        </span></h2>
+      ${s.courses.map(c => `
+        <div class="item">
+          <div class="info">
+            <div class="name">${esc(c.name)}</div>
+            ${c.examDate ? `<span class="chip" style="background:#ffd08a">Exam: ${c.examDate}</span>` : ''}
+            ${c.syllabus ? `<p class="muted">${esc(c.syllabus)}</p>` : ''}
+            ${c.link ? `<a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">🔗 Reference</a>` : ''}
+          </div>
+          <button class="x" onclick="delCourse('${s.id}','${c.id}')" aria-label="Delete">✕</button>
+        </div>`).join('') || '<div class="empty">No courses yet.</div>'}
+    </div>`).join('') || '<div class="empty">No semesters yet. Add one to start your plan.</div>'}`;
+}
+function addSemForm(){
+  openForm('New Semester', [{name:'name', label:'Semester name', required:1, ph:'e.g. Fall 2026'}], fd => {
+    S.semesters.push({id:uid(), name:fd.get('name'), courses:[]}); save(); toast('Semester added');
+  });
+}
+function delSem(id){ if (confirm('Delete this semester?')) { S.semesters = S.semesters.filter(s => s.id !== id); save(); render(); } }
+function addCourseForm(sid){
+  openForm('Add Course', [
+    {name:'course', label:'Course name', required:1},
+    {name:'examDate', label:'Exam date', type:'date'},
+    {name:'syllabus', label:'Syllabus / topics', type:'textarea'},
+    {name:'link', label:'Reference link (optional)', ph:'https://...'}
+  ], fd => {
+    const s = S.semesters.find(x => x.id === sid);
+    s.courses.push({id:uid(), name:fd.get('course'), examDate:fd.get('examDate'), syllabus:fd.get('syllabus'), link:fd.get('link')});
+    save(); confetti(); toast('Course added');
+  });
+}
+function delCourse(sid, cid){
+  const s = S.semesters.find(x => x.id === sid);
+  s.courses = s.courses.filter(c => c.id !== cid); save(); render();
+}
+
+// ---------- Calendar with daily summary and share mode ----------
+function calendar(){
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const first = new Date(y,m,1).getDay(), n = new Date(y,m+1,0).getDate();
+  const marks = new Set([
+    ...S.events.map(e => e.date), ...S.lessons.map(l => l.date),
+    ...S.semesters.flatMap(s => s.courses.map(c => c.examDate)).filter(Boolean)
+  ]);
+  let cells = '';
+  for (let i = 0; i < first; i++) cells += '<div></div>';
+  for (let d = 1; d <= n; d++) {
+    const k = `${y}-${pad(m+1)}-${pad(d)}`;
+    cells += `<button class="day ${k===selDate?'sel':''} ${k===today()?'today':''}" onclick="selectDay('${k}')">${d}${marks.has(k)?'<i></i>':''}</button>`;
+  }
+  return `
+  <div class="back"><button class="iconbtn" onclick="go('home')" aria-label="Back">←</button><h2>Personal Calendar</h2></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <button class="iconbtn" onclick="shiftMonth(-1)">‹</button>
+      <b style="font-size:18px">${calMonth.toLocaleDateString('en',{month:'long',year:'numeric'})}</b>
+      <button class="iconbtn" onclick="shiftMonth(1)">›</button>
+    </div>
+    <div class="grid">${['S','M','T','W','T','F','S'].map(x => `<div class="dow">${x}</div>`).join('')}${cells}</div>
+  </div>
+  ${daySummary()}`;
+}
+function daySummary(){
+  const dow = dowOf(selDate);
+  const classes = S.routine.filter(r => r.day === dow).sort(byStart);
+  const lessons = S.lessons.filter(l => l.date === selDate);
+  const exams = S.semesters.flatMap(s => s.courses.filter(c => c.examDate === selDate).map(c => c.name));
+  const events = shareMode ? [] : S.events.filter(e => e.date === selDate);
+  const notes = shareMode ? [] : lessons.filter(l => l.notes);
+  const photos = lessons.flatMap(l => l.files.filter(f => f.data.startsWith('data:image')));
+  lastSummary = [
+    `MewTime summary — ${fmtDate(selDate)}`,
+    ...classes.map(c => `Class: ${c.subject} (${fmtTime(c.start)} – ${fmtTime(c.end)})`),
+    ...lessons.map(l => `Lesson: ${l.subject} — ${l.topic}`),
+    ...exams.map(e => `Exam: ${e}`),
+    ...events.map(e => `Event: ${e.title}`)
+  ].join('\n');
+  return `
+  <div class="card">
+    <h2 style="margin:0">${fmtDate(selDate)}</h2>
+    <div class="seg" style="margin:14px 0 8px">
+      <button class="${!shareMode?'on':''}" onclick="setShare(false)">🔒 Private</button>
+      <button class="${shareMode?'on':''}" onclick="setShare(true)">🌐 Share</button>
+    </div>
+    <p class="muted">${shareMode ? 'Share mode shows only academic items. Personal events and private notes are hidden.' : 'Private mode shows everything, visible only to you.'}</p>
+
+    ${photos.length ? `<div class="sec">Photos</div><div class="photos">${photos.map(p => `<img src="${p.data}" alt="${esc(p.name)}">`).join('')}</div>` : ''}
+    <div class="sec">Classes</div>
+    ${classes.map(c => `<div class="item"><span class="chip" style="background:${COLORS[dow]}">${fmtTime(c.start)}</span><div class="info"><div class="name">${esc(c.subject)}</div><div class="muted">until ${fmtTime(c.end)}</div></div></div>`).join('') || '<div class="empty">No classes this day.</div>'}
+    <div class="sec">Lessons</div>
+    ${lessons.map(l => `<div class="item"><div class="info"><div class="name">${esc(l.subject)}</div><div class="muted">${esc(l.topic)}</div>${notes.includes(l) ? `<p class="muted">${esc(l.notes)}</p>` : ''}${l.links.map(u => `<a class="link" href="${esc(u)}" target="_blank" rel="noopener">▶ Video</a>`).join(' ')}</div></div>`).join('') || '<div class="empty">No lessons logged.</div>'}
+    ${exams.length ? `<div class="sec">Exams</div>${exams.map(e => `<span class="chip" style="background:#ffd08a">${esc(e)}</span> `).join('')}` : ''}
+    ${shareMode ? '' : `<div class="sec">Personal</div>${events.map(e => `<div class="item"><div class="info">${esc(e.title)}</div><button class="x" onclick="delEvent('${e.id}')" aria-label="Delete">✕</button></div>`).join('') || '<div class="empty">No personal events.</div>'}`}
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="copySummary()">✨ Copy Summary</button>
+      ${shareMode ? '' : '<button class="btn ghost" onclick="addEventForm()">+ Personal Event</button>'}
+    </div>
+  </div>`;
+}
+function selectDay(k){ selDate = k; render(); }
+function setShare(v){ shareMode = v; render(); }
+function shareToday(){ selDate = today(); shareMode = true; go('calendar'); toast('Share view ready 🌐'); }
+function copySummary(){
+  if (navigator.clipboard) navigator.clipboard.writeText(lastSummary).then(() => toast('Summary copied ✨'), () => toast('Copy not allowed here'));
+  else toast('Copy not supported on this browser');
+}
+function shiftMonth(n){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+n, 1); render(); }
+function addEventForm(){
+  openForm('Personal Event', [
+    {name:'date', label:'Date', type:'date', required:1, value:selDate},
+    {name:'title', label:'Title', required:1, ph:'e.g. Dentist'}
+  ], fd => {
+    S.events.push({id:uid(), date:fd.get('date'), title:fd.get('title')}); save(); toast('Event added');
+  });
+}
+function delEvent(id){ S.events = S.events.filter(e => e.id !== id); save(); render(); }
+
+// ---------- Generic form sheet ----------
+function openForm(title, fields, submit){
+  const m = $('#modal');
+  m.innerHTML = `<form class="sheet" id="f"><h2>${title}</h2>${fields.map(f => {
+    const input = f.type === 'select'
+      ? `<select name="${f.name}">${f.options.map(([v,l]) => `<option value="${v}" ${String(v)===String(f.value)?'selected':''}>${l}</option>`).join('')}</select>`
+      : f.type === 'textarea' ? `<textarea name="${f.name}" rows="3">${esc(f.value||'')}</textarea>`
+      : f.type === 'files' ? `<input type="file" name="${f.name}" multiple accept="image/*,application/pdf">`
+      : `<input name="${f.name}" type="${f.type||'text'}" ${f.required?'required':''} value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}">`;
+    return `<label>${f.label}</label>${input}`;
+  }).join('')}
+  <div class="row" style="margin-top:20px;justify-content:flex-end">
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn">Save</button>
+  </div></form>`;
+  m.classList.add('open');
+  $('#f').onsubmit = async e => { e.preventDefault(); await submit(new FormData(e.target)); closeModal(); render(); };
+}
+function closeModal(){ const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; }
+
+// ---------- Drawer (profile + backup) ----------
+function openDrawer(){
+  const p = S.profile;
+  $('#drawer').innerHTML = `
+    <div class="panel">
+      <div class="avatar">${esc((p.name||'M').trim()[0].toUpperCase())}</div>
+      <h2 style="text-align:center;margin:6px 0 2px">${esc(p.name)}</h2>
+      <p class="muted" style="text-align:center">${esc(p.institute || 'Institute not set')}</p>
+      <div class="menu" style="margin-top:22px">
+        <button onclick="editProfile()">👤 View / Edit Profile</button>
+        <button onclick="openSettings()">🔔 Reminder Settings</button>
+        <button onclick="exportData()">⬇️ Download Backup</button>
+        <button onclick="emailBackup()">✉️ Email Backup</button>
+        <label>⬆️ Restore Backup<input type="file" accept="application/json" hidden onchange="importData(this.files[0])"></label>
+        <button onclick="resetAll()" style="color:#ff8a9a">🗑️ Erase All Data</button>
+      </div>
+    </div>`;
+  $('#drawer').classList.add('open');
+}
+function closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawer').innerHTML = ''; }
+function editProfile(){
+  closeDrawer();
+  const p = S.profile;
+  openForm('Profile', [
+    {name:'name', label:'Name', required:1, value:p.name},
+    {name:'birth', label:'Birth date', type:'date', value:p.birth},
+    {name:'institute', label:'Institute', value:p.institute},
+    {name:'session', label:'Session', value:p.session},
+    {name:'dept', label:'Department / Group', value:p.dept}
+  ], fd => {
+    S.profile = {name:fd.get('name'), birth:fd.get('birth'), institute:fd.get('institute'), session:fd.get('session'), dept:fd.get('dept')};
+    save(); toast('Profile saved');
+  });
+}
+function openSettings(){
+  closeDrawer();
+  openForm('Reminder Settings', [
+    {name:'remind', label:'Remind me before class', type:'select', value:S.settings.remind,
+      options:[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes'],[60,'1 hour']]},
+    {name:'sound', label:'Meow sound', type:'select', value:S.settings.sound?1:0, options:[[1,'On'],[0,'Off']]}
+  ], fd => {
+    S.settings.remind = +fd.get('remind'); S.settings.sound = fd.get('sound') === '1';
+    save(); toast('Settings saved');
+  });
+}
+
+// ---------- Backup & sync ----------
+function exportData(){
+  const b = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'mewtime-backup.json'; a.click();
+  toast('Backup downloading');
+}
+function emailBackup(){
+  location.href = 'mailto:?subject=' + encodeURIComponent('MewTime backup ' + today()) +
+    '&body=' + encodeURIComponent('Attach the downloaded mewtime-backup.json file to this email.');
+}
+function importData(file){
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result);
+      localStorage.setItem(KEY, JSON.stringify(o)); S = load(); save(); closeDrawer(); render();
+      toast('Backup restored 🐾');
+    } catch(e) { toast('This file is not a valid backup'); }
+  };
+  r.readAsText(file);
+}
+function resetAll(){
+  if (confirm('Erase all MewTime data? This cannot be undone.')) { localStorage.removeItem(KEY); location.reload(); }
+}
+
+// ---------- Reminders (checked every 30 s while the app is open) ----------
+function checkReminders(){
+  const now = new Date(), nowMin = now.getHours()*60 + now.getMinutes(), dow = now.getDay(), key0 = today();
+  S.routine.forEach(r => {
+    if (r.day !== dow) return;
+    const [h,m] = r.start.split(':').map(Number);
+    const alertAt = (((h*60 + m - S.settings.remind) % 1440) + 1440) % 1440;
+    if (nowMin !== alertAt) return;
+    const k = key0 + r.id;
+    if (S.notified[k]) return;
+    S.notified[k] = 1; save();
+    const msg = `${r.subject} starts at ${fmtTime(r.start)} (${S.settings.remind} min left)`;
+    toast('🔔 ' + msg); meow();
+    if ('Notification' in window && Notification.permission === 'granted') new Notification('MewTime 🐱', {body: msg});
+  });
+}
+setInterval(checkReminders, 30000);
+
+selDate = today();
+render();
+</script>
+</body>
+</html>
