@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
     <string name="firestore_database_id" translatable="false">ai-studio-android-mewtime-19becac6-4a11-466b-b138-9b516a125e13</string>
+    <string name="default_web_client_id" translatable="false">637289195232-8vv5vcb2d185fq3qm2ao696k5hhp8e17.apps.googleusercontent.com</string>
 </resources>
