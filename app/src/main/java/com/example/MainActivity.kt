@@ -1,6 +1,10 @@
 package com.example
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,10 +28,26 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installCrashCopier()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MewTimeRoot()
+        }
+    }
+
+    // ক্র্যাশ হলে এররের পুরো লেখা ক্লিপবোর্ডে কপি হবে (ডিবাগের জন্য)
+    private fun installCrashCopier() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(
+                    ClipData.newPlainText("MewTime crash", Log.getStackTraceString(throwable))
+                )
+            } catch (_: Exception) {
+            }
+            previous?.uncaughtException(thread, throwable)
         }
     }
 }
