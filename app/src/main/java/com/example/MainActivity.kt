@@ -1,88 +1,39 @@
 package com.example
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.auth.AuthScreen
-import com.example.auth.authStateFlow
-import com.example.data.MewTimeRepository
-import com.example.ui.MewTimeApp
-import com.example.ui.MewTimeViewModel
-import com.example.ui.theme.MewTimeTheme
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installCrashCopier()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            MewTimeRoot()
-        }
-    }
-
-    // ক্র্যাশ হলে এররের পুরো লেখা ক্লিপবোর্ডে কপি হবে (ডিবাগের জন্য)
-    private fun installCrashCopier() {
-        val previous = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            try {
-                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(
-                    ClipData.newPlainText("MewTime crash", Log.getStackTraceString(throwable))
-                )
-            } catch (_: Exception) {
+        web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val url = request?.url ?: return false
+                    if (url.scheme == "file") return false
+                    startActivity(Intent(Intent.ACTION_VIEW, url))
+                    return true
+                }
             }
-            previous?.uncaughtException(thread, throwable)
+            webChromeClient = WebChromeClient()
+            loadUrl("file:///android_asset/index.html")
         }
+        setContentView(web)
     }
-}
 
-@Composable
-fun MewTimeRoot() {
-    val auth = Firebase.auth
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    val user = currentUser
-
-    if (user == null) {
-        MewTimeTheme {
-            AuthScreen(onAuthSuccess = {})
-        }
-    } else {
-        val uid = user.uid
-        key(uid) {
-            val viewModel: MewTimeViewModel = viewModel(
-                key = uid,
-                factory = viewModelFactory {
-                    initializer {
-                        val app = checkNotNull(this[APPLICATION_KEY]) {
-                            "APPLICATION_KEY missing from CreationExtras"
-                        }
-                        val databaseId = app.getString(R.string.firestore_database_id)
-                        val db = FirebaseFirestore.getInstance(databaseId)
-                        MewTimeViewModel(
-                            repository = MewTimeRepository(db, auth),
-                            currentUserId = uid,
-                            initialDisplayName = user.displayName,
-                        )
-                    }
-                },
-            )
-            MewTimeApp(viewModel = viewModel)
-        }
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 }
